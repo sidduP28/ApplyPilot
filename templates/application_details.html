@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "job_parts.html" import due_date, resume_name, status_button %}
+{% block title %}{{ application.title }}{% endblock %}
+{% block content %}
+<section class="workspace">
+    <a class="back" href="{{ url_for('home') }}">{{ icon('back') }} My applications</a>
+    <div class="details">
+        <section class="panel">
+            <div class="section-line">
+                {{ status_button(application) }}
+                <a class="text-link" href="{{ url_for('edit_applications', id=application.id) }}">{{ icon('edit') }} Edit</a>
+            </div>
+            <h1>{{ application.title }}</h1>
+            <p class="intro">{{ application.company.name }} · {{ application.job_ref }}</p>
+            <dl class="facts">
+                <div><dt>Résumé</dt><dd>{{ resume_name(application) }}</dd></div>
+                <div><dt>Deadline</dt><dd>{{ due_date(application) }}</dd></div>
+                <div><dt>Created</dt><dd>{{ application.created_at.strftime('%d %b %Y') }}</dd></div>
+                {% if application.applied_on %}
+                    <div><dt>Applied</dt><dd>{{ application.applied_on.strftime('%d %b %Y') }}</dd></div>
+                {% endif %}
+            </dl>
+            <h2>Notes</h2>
+            <p class="notes">{{ application.notes or 'No notes yet.' }}</p>
+        </section>
+        <section class="panel">
+            <h2>Application history</h2>
+            <ol class="timeline">
+                {% for entry in history %}
+                    <li data-stage="{{ entry.stage }}">
+                        <b>{{ entry.stage }}</b>
+                        <time datetime="{{ entry.changed_at.isoformat() }}">{{ entry.changed_at.strftime('%d %b %Y, %I:%M %p') }}</time>
+                    </li>
+                {% else %}
+                    <li>No history recorded.</li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+    {% with job = application %}
+        {% include "application_status.html" %}
+    {% endwith %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% from 'icons.html' import icon %}
+
+{% macro role(job) %}
+<a class="job-role" href="{{ url_for('application_details', id=job.id) }}">
+    <span class="monogram tone-{{ job.company_id % 6 }}" aria-hidden="true">{{ job.company.name[:1]|upper }}</span>
+    <span class="role-text"><b>{{ job.title }}</b><span>{{ job.company.name }} · {{ job.job_ref }}</span></span>
+</a>
+{% endmacro %}
+
+{% macro resume_name(job) %}
+<span class="job-meta">
+    {% if job.resume %}{{ icon('file') }} {{ job.resume.label }}{% else %}<span class="missing">No résumé</span>{% endif %}
+</span>
+{% endmacro %}
+
+{% macro due_date(job) %}
+<span class="job-meta">
+    {% if job.deadline %}
+        {{ icon('date') }} <time datetime="{{ job.deadline }}">{{ job.deadline.strftime('%d %b %Y') }}</time>
+    {% else %}
+        <span class="missing">No deadline</span>
+    {% endif %}
+</span>
+{% endmacro %}
+
+{% macro status_button(job) %}
+{% if not next_stages[job.stage] %}
+<span class="job-status" data-stage="{{ job.stage }}"><i class="dot"></i>{{ job.stage }}</span>
+{% else %}
+<button type="button" class="job-status" data-stage="{{ job.stage }}" popovertarget="status-{{ job.id }}"
+        title="Update status" aria-label="Update status for {{ job.title }}: {{ job.stage }}">
+    <i class="dot"></i>{{ job.stage }} {{ icon('down') }}
+</button>
+{% endif %}
+{% endmacro %}
+
+{% macro actions(job) %}
+<div class="job-actions">
+    <a href="{{ url_for('edit_applications', id=job.id) }}" title="Edit application" aria-label="Edit {{ job.title }}">{{ icon('edit') }}</a>
+    <button type="button" popovertarget="delete-{{ job.id }}" title="Delete application" aria-label="Delete {{ job.title }}">{{ icon('trash') }}</button>
+</div>
+{% endmacro %}

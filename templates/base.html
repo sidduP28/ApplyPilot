@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Home{% endblock %} · ApplyPilot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% from 'icons.html' import icon %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+    <nav class="site-nav" aria-label="Main">
+        <a class="brand" href="{{ url_for('home') }}">
+            <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+                <rect width="36" height="36" rx="10" fill="#5146e5"/>
+                <path d="M5 17 30 6 20 31 15 21Z" fill="#fff"/>
+                <path d="M15 21 30 6 12 19 12 26Z" fill="#b0bdff"/>
+                <path d="m12 26 3-5 2 3Z" fill="#818bff"/>
+            </svg>
+            Apply<span>Pilot</span>
+        </a>
+        {% if header_user %}
+            <div class="site-links">
+                <a href="{{ url_for('home') }}" {% if request.endpoint in ['home','new_application','application_details','edit_applications'] %}aria-current="page"{% endif %}>
+                    {{ icon('case') }} Applications
+                </a>
+                <a href="{{ url_for('add_company') }}" {% if request.endpoint == 'add_company' %}aria-current="page"{% endif %}>
+                    {{ icon('company') }} Add company
+                </a>
+                <a href="{{ url_for('new_resumes') }}" {% if request.endpoint == 'new_resumes' %}aria-current="page"{% endif %}>
+                    {{ icon('file') }} Résumés
+                </a>
+                <a href="{{ url_for('analytics') }}" {% if request.endpoint == 'analytics' %}aria-current="page"{% endif %}>
+                    {{ icon('chart') }} Analytics
+                </a>
+            </div>
+            {% set names = header_user.name.split() %}
+            <a class="profile-link" href="{{ url_for('profile') }}"
+               {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}
+               aria-label="View profile for {{ header_user.name }}" title="{{ header_user.name }}">
+                <span class="user-badge" aria-hidden="true"> 
+                    {% if header_user.photo %}
+                        <img src="{{ url_for('profile_photo') }}" alt="">
+                    {% else %}
+                        {{ header_user.name[:1]|upper }}{% if names|length > 1 %}{{ names[-1][:1]|upper }}{% endif %}
+                    {% endif %}
+                </span>
+                <span class="user-label">{{ header_user.name }}</span>
+            </a>
+            <form action="{{ url_for('logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="sign-out" title="Log out" aria-label="Log out">{{ icon('exit') }}<span>Log out</span></button>
+            </form>
+        {% else %}
+            <a class="nav-login" href="{{ url_for('login') }}">Log in</a>
+            <a class="button" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+<main id="main">
+    {% for message in get_flashed_messages() %}
+        <p class="notice" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

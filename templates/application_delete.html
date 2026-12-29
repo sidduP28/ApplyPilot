@@ -1,0 +1,11 @@
+<section popover id="delete-{{ job.id }}" class="panel job-popup" aria-labelledby="delete-title-{{ job.id }}">
+    <span class="tile danger">{{ icon('trash') }}</span>
+    <h2 id="delete-title-{{ job.id }}">Delete application?</h2>
+    <p>{{ job.title }} · {{ job.company.name }} · {{ job.job_ref }}</p>
+    <p>This permanently deletes the application and its history.</p>
+    <form method="post" action="{{ url_for('delete_application', id=job.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="button" class="outline" popovertarget="delete-{{ job.id }}" popovertargetaction="hide">Cancel</button>
+        <button type="submit">Delete application</button>
+    </form>
+</section>

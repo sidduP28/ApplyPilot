@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Verify your email{% endblock %}
+{% block content %}
+<section class="panel auth">
+    <span class="tile">{{ icon('user') }}</span>
+    <h1>{{ title }}</h1>
+    <p class="intro">Enter the six-digit code sent to {{ pending.email }}{% if pending.new_email %} and the separate code sent to {{ pending.new_email }}{% endif %}. Codes expire in 10 minutes.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>{{ 'Current email code' if pending.new_email else 'Email code' }}
+            <input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+        </label>
+        {% if pending.new_email %}
+            <label>New email code
+                <input name="new_code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+            </label>
+        {% endif %}
+        <button type="submit">Verify and continue</button>
+    </form>
+    <p class="auth-link">Missing a code? Check spam or <a href="{{ url_for(back) }}">start again</a> after one minute.</p>
+</section>
+{% endblock %}

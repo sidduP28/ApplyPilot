@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="panel auth">
+    <span class="tile">{{ icon('user') }}</span>
+    <h1>Create your account</h1>
+    <p class="intro">We will email you a code to verify your account.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Full name<input name="name" maxlength="180" autocomplete="name" value="{{ request.form.get('name', '') }}" required></label>
+        <label>Email address<input type="email" name="email" maxlength="100" autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required></label>
+        <label>Password (12 or more characters)<input minlength="12" type="password" name="pass" autocomplete="new-password" required></label>
+        <label>Confirm password<input type="password" name="confirm_password" autocomplete="new-password" required></label>
+        <button type="submit">Create account</button>
+    </form>
+    <p class="auth-link">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

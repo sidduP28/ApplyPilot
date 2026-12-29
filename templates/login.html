@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="panel auth">
+    <span class="tile">{{ icon('user') }}</span>
+    <h1>Welcome back</h1>
+    <p class="intro">Enter your password to receive a sign-in code by email.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input type="password" name="pass" autocomplete="current-password" required></label>
+        <button type="submit">Log in</button>
+    </form>
+    <p class="auth-link">New to ApplyPilot? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

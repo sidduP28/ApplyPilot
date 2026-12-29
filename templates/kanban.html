@@ -1,0 +1,46 @@
+{% macro lanes(stages) %}
+<div class="job-board" aria-label="Applications by status" role="group">
+    {% for stage in stages if board.get(stage) %}
+        {% set jobs = board[stage] %}
+        <section class="job-lane" data-stage="{{ stage }}">
+            <h2><i class="dot"></i>{{ stage }} <span>{{ jobs|length }}</span></h2>
+            {% for job in jobs %}
+                <article>
+                    <a class="board-role" title="View application" href="{{ url_for('application_details', id=job.id) }}">
+                        <span class="board-company">
+                            <span class="monogram tone-{{ job.company_id % 6 }}" aria-hidden="true">{{ job.company.name[:1]|upper }}</span>
+                            <span>{{ job.company.name }}<small>{{ job.job_ref }}</small></span>
+                        </span>
+                        <b>{{ job.title }}</b>
+                    </a>
+                    <div class="card-info">{{ due_date(job) }} {{ resume_name(job) }}</div>
+                    <div class="card-tools">
+                        {% if next_stages[job.stage] %}
+                            <button type="button" class="board-move" title="Update status" popovertarget="status-{{ job.id }}"
+                                    aria-label="Update status for {{ job.title }}">Move {{ icon('down') }}</button>
+                        {% endif %}
+                        {{ actions(job) }}
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% set active = ['Saved', 'Applied', 'Interview'] %}
+{% set closed = ['Offer', 'Rejected', 'Withdrawn'] %}
+{% set closed_count = applications|selectattr('stage', 'in', closed)|list|length %}
+{% if closed_count %}
+    <details class="board-outcomes"{% if closed_count == applications|length %} open{% endif %}>
+        <summary>
+            {{ icon('case') }} Closed applications
+            <span>{{ closed_count }}</span>
+            {{ icon('down') }}
+        </summary>
+        {{ lanes(closed) }}
+    </details>
+{% endif %}
+{% if applications|length > closed_count %}
+    {{ lanes(active) }}
+{% endif %}

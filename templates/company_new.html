@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Add company{% endblock %}
+{% block content %}
+<section class="panel">
+    <span class="tile">{{ icon('company') }}</span>
+    <h1>Add company</h1>
+    <p class="intro">Save a company to select it when you add a job.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Company name<input name="name" maxlength="100" value="{{ request.form.get('name', '') }}" placeholder="e.g. Orbit Studio" required></label>
+        <div class="form-actions">
+            <a class="button outline" href="{{ url_for('home') }}">Cancel</a>
+            <button type="submit">Add company</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

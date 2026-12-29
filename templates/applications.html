@@ -1,0 +1,126 @@
+{% from 'job_parts.html' import role, resume_name, due_date, status_button, actions %}
+{% set statuses = stages|default(['Saved', 'Applied', 'Interview', 'Offer', 'Rejected', 'Withdrawn']) %}
+{% set view = view|default(request.args.get('view', 'table')) %}
+{% set search = request.args.get('q', '') %}
+{% set company_id = request.args.get('company_id')|int %}
+{% set selected = request.args.get('stage', '') %}
+{% set filters = request.args.to_dict() %}
+
+<section class="tracker" aria-labelledby="tracker-title">
+    <div class="tracker-heading">
+        <h1 id="tracker-title">My applications</h1>
+        <a class="button create-job" href="{{ url_for('new_application') }}">{{ icon('plus') }} New application</a>
+    </div>
+
+    {% if view != 'kanban' %}
+        {# With a title or company filter, show the matching total beside the search controls. #}
+        <div class="stage-tabs" role="group" aria-label="Filter by status">
+            {% if not search and not company_id %}
+                {% set all_jobs = user.applications if selected else applications %}
+            {% endif %}
+            {% for stage in [''] + statuses %}
+                <a href="{{ url_for('home') }}?{{ dict(filters, stage=stage, view=view)|urlencode }}"
+                   data-stage="{{ stage }}" {% if stage == selected %}aria-current="true"{% endif %}>
+                    {% if stage %}<i class="dot"></i>{% endif %}
+                    {{ stage or 'All' }}
+                    {% if all_jobs is defined %}
+                        <span>{{ all_jobs|selectattr('stage', 'equalto', stage)|list|length if stage else all_jobs|length }}</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="tracker-tools">
+        <form class="job-search" method="get" action="{{ url_for('home') }}" role="search">
+            <input type="hidden" name="view" value="{{ view }}">
+            <label class="field-icon">
+                {{ icon('search') }}
+                <input type="search" name="q" aria-label="Search by job title" placeholder="Search by job title" value="{{ search }}">
+            </label>
+            <label class="field-icon company-field">
+                {{ icon('company') }}
+                <select name="company_id" aria-label="Filter by company">
+                    <option value="">All companies</option>
+                    {% for company in companies|default(user.companies) %}
+                        <option value="{{ company.id }}" {% if company_id == company.id %}selected{% endif %}>{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ icon('down') }}
+            </label>
+            <label class="field-icon status-field">
+                <select name="stage" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                    {% for stage in statuses %}
+                        <option value="{{ stage }}" {% if selected == stage %}selected{% endif %}>{{ stage }}</option>
+                    {% endfor %}
+                </select>
+                {{ icon('down') }}
+            </label>
+            <div class="filter-actions">
+                <button type="submit">{{ icon('filter') }} Filter</button>
+                {% if search or company_id or selected %}
+                    <a class="button outline clear-filter" href="{{ url_for('home', view=view) }}">
+                        {{ icon('clear') }} Clear filters
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+        <div class="layout-pick" role="group" aria-label="Application view">
+            {% for key, label in [('table','Table'), ('kanban','Board')] %}
+                <a href="{{ url_for('home') }}?{{ dict(filters, view=key)|urlencode }}"
+                   {% if view == key %}aria-current="page"{% endif %}>
+                    {{ icon('table' if key == 'table' else 'board') }} {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if not applications %}
+        <div class="no-jobs">
+            {% if search or company_id or selected %}
+                {{ icon('search') }}
+                <h2>No matching applications</h2>
+                <a href="{{ url_for('home', view=view) }}">Clear all filters</a>
+            {% else %}
+                {{ icon('case') }}
+                <h2>Track your first opportunity</h2>
+                {% if user.companies %}
+                    <a href="{{ url_for('new_application') }}">Add your first application</a>
+                {% else %}
+                    <a href="{{ url_for('add_company') }}">Add a company</a> to start saving jobs.
+                {% endif %}
+            {% endif %}
+        </div>
+    {% else %}
+        {% if search or company_id %}
+            <p class="match-count">{{ applications|length }} {{ 'result' if applications|length == 1 else 'results' }}</p>
+        {% endif %}
+        {% if view == 'kanban' %}
+            {% include 'kanban.html' %}
+        {% else %}
+            <div class="job-list">
+                <table>
+                    <thead>
+                        <tr><th scope="col">Role</th><th scope="col">Résumé</th><th scope="col">Deadline</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for job in applications %}
+                        <tr>
+                            <td>{{ role(job) }}</td>
+                            <td>{{ resume_name(job) }}</td>
+                            <td>{{ due_date(job) }}</td>
+                            <td>{{ status_button(job) }}</td>
+                            <td>{{ actions(job) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {% for job in applications %}
+            {% include 'application_delete.html' %}
+            {% include "application_status.html" %}
+        {% endfor %}
+    {% endif %}
+</section>

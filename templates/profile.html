@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+{% set names = user.name.split() %}
+<section class="profile-page">
+    <a class="back" href="{{ url_for('home') }}">{{ icon('back') }} My applications</a>
+    <div class="page-heading"><h1>My profile</h1></div>
+    <div class="profile-layout">
+        <aside class="profile-summary">
+            <div class="profile-cover">{% include "flight.html" %}</div>
+            <div class="profile-avatar">
+                {% if photo_url %}
+                    <img src="{{ photo_url }}" alt="Profile photo">
+                {% else %}
+                    {{ user.name[:1]|upper }}{% if names|length > 1 %}{{ names[-1][:1]|upper }}{% endif %}
+                {% endif %}
+            </div>
+            <h2>{{ user.name }}</h2>
+            <p>{{ user.email }}</p>
+            <div class="photo-field">
+                <label for="photo">Profile photo</label>
+                <input id="photo" type="file" name="photo" form="profile-form" accept="image/jpeg,image/png">
+                <p>JPG or PNG, up to 2 MB. Save changes to update your photo.</p>
+            </div>
+        </aside>
+        <div>
+            <section class="account-box">
+                <h2>Personal information</h2>
+                <p>Manage your display name and sign-in email.</p>
+                <form id="profile-form" method="post" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label>Full name
+                        <input name="name" autocomplete="name" value="{{ user.name }}" maxlength="180" required>
+                    </label>
+                    <label>Email address
+                        <input type="email" name="email" autocomplete="email" value="{{ user.email }}" maxlength="100" required>
+                    </label>
+                    <label>Current password (only for email changes)
+                        <input type="password" name="email_password" autocomplete="current-password">
+                    </label>
+                    <p>Changing email requires a code from each address.</p>
+                    <div class="profile-actions">
+                        <button class="outline" type="reset">Reset</button>
+                        <button type="submit">Save changes</button>
+                    </div>
+                </form>
+            </section>
+            <details class="account-box">
+                <summary>
+                    <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="4" y="10" width="16" height="12" rx="3"/>
+                        <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+                    </svg>
+                    Change password {{ icon('down') }}
+                </summary>
+                <form method="post" action="{{ url_for('change_password') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <fieldset>
+                        <p>We will send a code to your current email before updating your password.</p>
+                        <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+                        <label>New password (12 or more characters)<input minlength="12" type="password" name="new_password" autocomplete="new-password" required></label>
+                        <label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" required></label>
+                        <div class="profile-actions"><button type="submit">Update password</button></div>
+                    </fieldset>
+                </form>
+            </details>
+        </div>
+    </div>
+</section>
+{% endblock %}

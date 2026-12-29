@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My résumés{% endblock %}
+{% block content %}
+<section class="workspace">
+    <div class="page-heading">
+        <h1>My résumés</h1>
+        <a class="text-link" href="{{ url_for('analytics') }}">{{ icon('chart') }} View performance</a>
+    </div>
+    <div class="two-panels">
+        <section class="panel">
+            <h2>Add a version</h2>
+            <p class="intro">Give each résumé a name you’ll recognize when selecting it for a job.</p>
+            <form method="post" action="{{ url_for('new_resumes') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Version name<input name="label" required maxlength="100" placeholder="e.g. Backend developer v1"></label>
+                <label>Résumé PDF
+                    <input type="file" name="pdf" accept=".pdf">
+                </label>
+                <div class="form-actions"><button type="submit">{{ icon('plus') }} Add résumé</button></div>
+            </form>
+        </section>
+        <section class="panel">
+            <div class="section-line"><h2>Saved versions</h2><span>{{ resumes|length }} total</span></div>
+            {% if resumes %}
+                <ul class="version-list">
+                    {% for resume in resumes %}
+                        <li class="resume-row">
+                            <span class="file-label">{{ icon('file') }} <span>{{ resume.label }}</span></span>
+                            {% if resume.docs %}
+                                <a class="resume-download" href="{{ request.script_root }}/resumes/{{ resume.id }}/download"
+                                   title="Download PDF" aria-label="Download PDF for {{ resume.label }}">
+                                    <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                                    </svg>
+                                </a>
+                            {% else %}
+                                <span class="no-pdf">No PDF</span>
+                            {% endif %}
+                            <button class="resume-delete" type="button" title="Delete résumé version"
+                                    popovertarget="delete-resume-{{ resume.id }}"
+                                    aria-label="Delete résumé version {{ resume.label }}">
+                                {{ icon('trash') }}
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% for resume in resumes %}
+                    <section popover id="delete-resume-{{ resume.id }}" class="panel job-popup"
+                             aria-labelledby="delete-resume-title-{{ resume.id }}">
+                        <span class="tile danger">{{ icon('trash') }}</span>
+                        <h2 id="delete-resume-title-{{ resume.id }}">Delete résumé version?</h2>
+                        <p>{{ resume.label }}</p>
+                        <p>This permanently deletes this résumé version{% if resume.docs %} and its PDF{% endif %}.</p>
+                        <form method="post" action="{{ url_for('delete_resume', resume_id=resume.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="button" class="outline" popovertarget="delete-resume-{{ resume.id }}"
+                                    popovertargetaction="hide">Cancel</button>
+                            <button type="submit">Delete résumé</button>
+                        </form>
+                    </section>
+                {% endfor %}
+            {% else %}
+                <p class="empty-copy">Your saved versions will appear here.</p>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

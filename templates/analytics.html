@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+{% set breakdown = [('Saved', saved), ('Applied', applied), ('Interview', interview),
+                    ('Offer', offers), ('Rejected', rejected), ('Withdrawn', withdrawn)] %}
+<section class="analytics">
+    <div class="page-heading">
+        <h1>Application analytics</h1>
+        <span class="period">{{ icon('date') }} All time</span>
+    </div>
+    {% if not total %}
+        <p class="notice"><span>Your report starts with your first job. <a href="{{ url_for('new_application') }}">Add an application</a></span></p>
+    {% endif %}
+
+    <div class="metrics">
+        <article class="surface metric metric-total">
+            <h2>Total applications</h2>
+            <strong>{{ total }}</strong>
+            {% include 'flight.html' %}
+            <div class="metric-detail">Submitted <b>{{ submitted }} of {{ total }}</b></div>
+            <progress max="{{ total or 1 }}" value="{{ submitted }}" aria-label="Applications submitted"></progress>
+        </article>
+        {% for title, count, label, rate, stage, symbol in [
+            ('Interview invitations', invitations, 'Interview rate', interview_rate, 'Interview', 'chat'),
+            ('Current offers', offers, 'Offer rate', offer_rate, 'Offer', 'award')
+        ] %}
+            <article class="surface metric" data-stage="{{ stage }}">
+                <span class="metric-icon">{{ icon(symbol) }}</span>
+                <h2>{{ title }}</h2>
+                <strong>{{ count }}</strong>
+                <div class="metric-detail">{{ label }}
+                    <b>{% if submitted %}{{ rate }}%{% else %}No data{% endif %}</b>
+                </div>
+                <progress max="100" value="{{ rate }}" aria-label="{{ label }}"></progress>
+            </article>
+        {% endfor %}
+    </div>
+
+    <section class="surface distribution">
+        <div class="section-line">
+            <h2>Current status</h2>
+            <span>{{ total }} application{{ '' if total == 1 else 's' }}</span>
+        </div>
+        <div class="segments" aria-hidden="true">
+            {% for stage, count in breakdown if count %}
+                <span data-stage="{{ stage }}" style="flex: {{ count }}"></span>
+            {% endfor %}
+        </div>
+        <div class="status-summary">
+            {% for stage, count in breakdown %}
+                <a href="{{ url_for('home', stage=stage) }}" data-stage="{{ stage }}">
+                    <span><i class="dot"></i>{{ stage }}</span>
+                    <strong>{{ count }}</strong>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="report-grid">
+        <section class="surface performance">
+            <div class="report-intro">
+                <h2>Résumé performance</h2>
+                <p>Each job that reached Interview or Offer counts once, even after rejection.</p>
+            </div>
+            {% if resume_stats %}
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Résumé</th><th scope="col">Submitted</th>
+                        <th scope="col">Invitations</th><th scope="col">Interview rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in resume_stats %}
+                    <tr>
+                        <th scope="row"><span class="file-label">{{ icon('file') }} {{ row.label }}</span></th>
+                        <td data-label="Submitted">{{ row.submitted }}</td>
+                        <td data-label="Invitations">{{ row.invitations }}</td>
+                        <td data-label="Interview rate">
+                            {% if row.submitted %}
+                                <span class="rate">
+                                    <progress max="100" value="{{ row.rate }}" aria-label="Interview rate for {{ row.label }}"></progress>
+                                    <b>{{ row.rate }}%</b>
+                                </span>
+                            {% else %}
+                                <span class="muted">No data</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="empty-report"><a href="{{ url_for('new_resumes') }}">Add a résumé</a> to compare versions.</p>
+            {% endif %}
+        </section>
+
+        <div class="surface breakdowns">
+            {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+            {% for title, counts, symbol in [('Applications by company', by_company, 'company'),
+                                            ('Applications by month', by_month, 'date')] %}
+                <section>
+                    <h2>{{ icon(symbol) }} {{ title }}</h2>
+                    {% for label, number in counts.items() %}
+                        <div class="bar-row">
+                            {% if symbol == 'date' %}
+                                <time datetime="{{ label }}">{{ months[label[5:]|int - 1] }} {{ label[:4] }}</time>
+                            {% else %}
+                                <span>{{ label }}</span>
+                            {% endif %}
+                            <progress max="{{ total or 1 }}" value="{{ number }}" aria-label="{{ title }} · {{ label }}"></progress>
+                            <b>{{ number }}</b>
+                        </div>
+                    {% else %}
+                        <p class="muted">No data yet</p>
+                    {% endfor %}
+                </section>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

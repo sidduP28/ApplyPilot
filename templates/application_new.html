@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}New application{% endblock %}
+{% block content %}
+<section class="panel job-form">
+    <h1>New application</h1>
+    {% if companies %}
+        <p class="intro">Start with Saved to keep editing the job details.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <label>Company
+                    <select name="company_id" required>
+                        <option value="">Choose a company</option>
+                        {% for company in companies %}
+                            <option value="{{ company.id }}" {% if request.form.get('company_id')|int == company.id %}selected{% endif %}>{{ company.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Job reference
+                    <input name="job_ref" value="{{ request.form.get('job_ref', '') }}" maxlength="80" placeholder="e.g. SWE-101" required>
+                </label>
+                <label>Job title
+                    <input name="title" value="{{ request.form.get('title', '') }}" maxlength="120" placeholder="e.g. Software engineer" required>
+                </label>
+                <label>Status
+                    <select name="stage">
+                        {% for stage in stages %}
+                            <option {% if request.form.get('stage') == stage %}selected{% endif %}>{{ stage }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Résumé <span class="hint">(optional)</span>
+                    <select name="resume_id" {% if not resumes %}disabled{% endif %}>
+                        <option value="">{{ 'None selected' if resumes else 'No saved résumés' }}</option>
+                        {% for resume in resumes %}
+                            <option value="{{ resume.id }}" {% if request.form.get('resume_id')|int == resume.id %}selected{% endif %}>{{ resume.label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Deadline <span class="hint">(optional)</span>
+                    <input type="date" name="deadline" value="{{ request.form.get('deadline', '') }}">
+                </label>
+            </div>
+            {% if not resumes %}
+                <p class="form-note"><a href="{{ url_for('new_resumes') }}">Add a résumé</a> to select one here, or save without one.</p>
+            {% endif %}
+            <label>Notes <span class="hint">(optional)</span>
+                <textarea name="notes" rows="3" placeholder="Job link, contacts or next steps">{{ request.form.get('notes', '') }}</textarea>
+            </label>
+            <div class="form-actions">
+                <a class="button outline" href="{{ url_for('home') }}">Cancel</a>
+                <button type="submit">Save application</button>
+            </div>
+        </form>
+    {% else %}
+        <p class="intro">Add your first company before saving a job.</p>
+        <div class="form-actions">
+            <a class="button outline" href="{{ url_for('home') }}">Cancel</a>
+            <a class="button" href="{{ url_for('add_company') }}">Add company</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

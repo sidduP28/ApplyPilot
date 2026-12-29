@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'My applications' if user else 'Job application tracker' }}{% endblock %}
+{% block content %}
+{% if user %}
+    {% include "applications.html" %}
+{% else %}
+    <section class="welcome">
+        <div>
+            <h1>Keep your job search <span>on track.</span></h1>
+            <p>Save openings, stay ahead of deadlines and see which résumé versions lead to interviews.</p>
+            <div class="welcome-actions">
+                <a class="button" href="{{ url_for('register') }}">Create an account</a>
+                <a class="button outline" href="{{ url_for('login') }}">Log in</a>
+            </div>
+        </div>
+        <div class="sample" aria-label="Example application">
+            {% include "flight.html" %}
+            <span>Application preview</span>
+            <article class="surface">
+                <div class="sample-role">
+                    <span class="tile">{{ icon('case') }}</span>
+                    <div><h2>Product designer</h2><p>Orbit Studio · PD-02</p></div>
+                </div>
+                <ol class="timeline">
+                    {% for stage, note in [('Saved','Opening bookmarked'), ('Applied','Portfolio résumé'), ('Interview','Design team call')] %}
+                        <li data-stage="{{ stage }}"><b>{{ stage }}</b><span>{{ note }}</span></li>
+                    {% endfor %}
+                </ol>
+            </article>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

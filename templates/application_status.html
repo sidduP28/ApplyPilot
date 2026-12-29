@@ -1,0 +1,20 @@
+{% if next_stages[job.stage] %}
+    <section popover id="status-{{ job.id }}" class="panel job-popup" aria-labelledby="update-title-{{ job.id }}">
+        <h2 id="update-title-{{ job.id }}">Update status</h2>
+        <p>{{ job.title }} · {{ job.company.name }} · {{ job.job_ref }}</p>
+        <form method="post" action="{{ url_for('update_stage', id=job.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Next status
+                <select name="stage" required>
+                    <option value="" selected disabled>Choose next status</option>
+                    {% for stage in next_stages[job.stage] %}
+                        <option>{{ stage }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <p class="hint">You can’t move back to an earlier stage.</p>
+            <button type="button" class="outline" popovertarget="status-{{ job.id }}" popovertargetaction="hide">Cancel</button>
+            <button type="submit">Save status</button>
+        </form>
+    </section>
+{% endif %}

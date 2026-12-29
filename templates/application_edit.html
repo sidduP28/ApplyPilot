@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Edit application{% endblock %}
+{% block content %}
+<section class="panel job-form">
+    <h1>Edit application</h1>
+    <p class="intro">{{ application.company.name }} · {{ application.stage }}</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if application.stage == 'Saved' %}
+            <div class="form-grid">
+                <label>Job title<input name="title" required maxlength="120" value="{{ application.title }}"></label>
+                <label>Job reference<input name="job_ref" required maxlength="80" value="{{ application.job_ref }}"></label>
+                <label>Résumé <span class="hint">(optional)</span>
+                    <select name="resume_id">
+                        <option value="">None selected</option>
+                        {% for resume in resumes %}
+                            <option value="{{ resume.id }}" {% if application.resume_id == resume.id %}selected{% endif %}>{{ resume.label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Deadline <span class="hint">(optional)</span>
+                    <input type="date" name="deadline" value="{{ application.deadline or '' }}">
+                </label>
+            </div>
+        {% else %}
+            <p class="form-note"><b>{{ application.title }} · {{ application.job_ref }}</b><br>Only notes can be edited after submission.</p>
+        {% endif %}
+        <label>Notes<textarea name="notes" rows="5">{{ application.notes or '' }}</textarea></label>
+        <div class="form-actions">
+            <a class="button outline" href="{{ url_for('home') }}">Cancel</a>
+            <button type="submit">Save changes</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
